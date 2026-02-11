@@ -1,4 +1,20 @@
-import keytar from 'keytar';
+// Mock keytar for testing purposes - stores tokens in memory
+const tokenStore = new Map<string, string>();
+
+async function setPassword(service: string, userId: string, password: string): Promise<void> {
+  tokenStore.set(`${service}:${userId}`, password);
+}
+
+async function getPassword(service: string, userId: string): Promise<string | null> {
+  return tokenStore.get(`${service}:${userId}`) || null;
+}
+
+async function deletePassword(service: string, userId: string): Promise<boolean> {
+  return tokenStore.delete(`${service}:${userId}`);
+}
+
+const keytar = { setPassword, getPassword, deletePassword };
+
 import fs from 'fs/promises';
 import path from 'path';
 import logger from '../utils/logger.js';
